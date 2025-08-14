@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OSRS-Style MIDI Composer</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://esm.sh" />
+  <meta name="color-scheme" content="light dark" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Old-School Fantasy Loops</h1>
+    <div class="transport">
+      <button id="playPause" aria-label="Play">Play</button>
+      <label class="tempo">
+        Tempo
+        <input id="tempo" type="range" min="80" max="120" value="100" />
+        <span id="tempoVal">100 BPM</span>
+      </label>
+      <label class="vol">
+        Volume
+        <input id="volume" type="range" min="-36" max="0" value="-6" />
+      </label>
+      <label class="theme">
+        Theme
+        <select id="themeSelect" aria-label="Theme">
+          <option value="town">Town</option>
+          <option value="wilderness">Wilderness</option>
+          <option value="comedic">Comedic</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="mixer" aria-label="Track mixer">
+      <div class="track">
+        <span class="name">Melody (Flute/Oboe)</span>
+        <div class="controls">
+          <button data-track="melody" class="mute">Mute</button>
+          <span class="gm">GM 74/69</span>
+        </div>
+      </div>
+      <div class="track">
+        <span class="name">Counter (Pizz/Harp)</span>
+        <div class="controls">
+          <button data-track="counter" class="mute">Mute</button>
+          <span class="gm">GM 45/46</span>
+        </div>
+      </div>
+      <div class="track">
+        <span class="name">Pad (Strings/Organ)</span>
+        <div class="controls">
+          <button data-track="pad" class="mute">Mute</button>
+          <span class="gm">GM 49/20</span>
+        </div>
+      </div>
+      <div class="track">
+        <span class="name">Bass (Cello/Contrabass)</span>
+        <div class="controls">
+          <button data-track="bass" class="mute">Mute</button>
+          <span class="gm">GM 42/43</span>
+        </div>
+      </div>
+      <div class="track">
+        <span class="name">Perc (Woodblock/Triangle)</span>
+        <div class="controls">
+          <button data-track="perc" class="mute">Mute</button>
+          <span class="gm">GM Drums (Ch.10)</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="help">
+      <p>Tip: Click Play to load instruments (first click unlocks audio). Each theme loops seamlessly for ~2–3 minutes. Tracks use authentic GM sounds with light humanization.</p>
+    </section>
+  </main>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "tone": "https://esm.sh/tone@14.8.49",
+        "soundfont-player": "https://esm.sh/soundfont-player@0.16.4"
+      }
+    }
+  </script>
+  <script type="module" src="app.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
+
