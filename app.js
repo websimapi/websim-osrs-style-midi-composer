@@ -272,12 +272,11 @@ function scheduleTheme(events) {
     const evs = events[name];
     const p = new Tone.Part((time, ev) => {
       if (state.muted[name]) return;
-      const t = time + rand(-HUMANIZE_SEC, HUMANIZE_SEC);
+      const when = time + rand(-HUMANIZE_SEC, HUMANIZE_SEC);
       if (name === "perc") {
-        // ev.midi is GM drum note; use .play with midi value
-        instruments.perc?.play(ev.midi, ac.currentTime + (t - Tone.now()), { gain: (ev.vel || 60) / 127, duration: timeToSec(ev.dur) });
+        instruments.perc?.play(ev.midi, when, { gain: (ev.vel || 60) / 127, duration: timeToSec(ev.dur) });
       } else {
-        instruments[name]?.play(ev.note, ac.currentTime + (t - Tone.now()), { gain: (ev.vel || 80) / 127, duration: timeToSec(ev.dur) });
+        instruments[name]?.play(ev.note, when, { gain: (ev.vel || 80) / 127, duration: timeToSec(ev.dur) });
       }
     }, evs.map(e => [e.time, e]));
     p.start(0);
@@ -293,6 +292,9 @@ function scheduleTheme(events) {
 ui.playPause.addEventListener("click", async () => {
   if (!state.loaded) {
     await Tone.start();
+    await ac.resume();
+    ui.playPause.disabled = true;
+    ui.playPause.textContent = "Loading...";
     Tone.Destination.chain(masterVol, master);
     await loadInstruments(state.theme);
     currentEvents = buildTheme(state.theme);
@@ -301,6 +303,7 @@ ui.playPause.addEventListener("click", async () => {
     Tone.Transport.start("+0.05");
     state.loaded = true;
     ui.playPause.textContent = "Pause";
+    ui.playPause.disabled = false;
     return;
   }
   if (Tone.Transport.state === "started") {
@@ -326,13 +329,14 @@ ui.volume.addEventListener("input", (e) => {
 ui.themeSelect.addEventListener("change", async (e) => {
   const nextTheme = e.target.value;
   state.theme = nextTheme;
-  // Smooth switch: fade, stop, load if needed, rebuild, restart at next bar
   const wasRunning = Tone.Transport.state === "started";
   const nextStart = Math.ceil(Tone.Transport.seconds / Tone.Time("1:0").toSeconds()) * Tone.Time("1:0").toSeconds() + 0.05;
 
   if (wasRunning) {
     Tone.Transport.pause(nextStart - 0.02);
   }
+  ui.playPause.disabled = true;
+  ui.playPause.textContent = "Loading...";
 
   await loadInstruments(state.theme);
   currentEvents = buildTheme(state.theme);
@@ -341,7 +345,11 @@ ui.themeSelect.addEventListener("change", async (e) => {
   Tone.Transport.bpm.value = state.tempo;
   if (wasRunning) {
     Tone.Transport.start(nextStart);
+    ui.playPause.textContent = "Pause";
+  } else {
+    ui.playPause.textContent = "Play";
   }
+  ui.playPause.disabled = false;
 });
 
 ui.mutes.forEach(btn => {
@@ -354,4 +362,3 @@ ui.mutes.forEach(btn => {
 
 /* Initial UI text */
 ui.tempoVal.textContent = `${state.tempo} BPM`;
-
